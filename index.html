@@ -1,0 +1,737 @@
+
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f0e;
+    --surface: #151817;
+    --surface2: #1c1f1e;
+    --card: #1f2221;
+    --border: rgba(255,255,255,0.07);
+    --accent: #00ff88;
+    --accent2: #ff6b35;
+    --accent3: #ffd700;
+    --text: #e8ede9;
+    --muted: #7a8a7e;
+    --tag-bg: rgba(0,255,136,0.1);
+    --tag-color: #00ff88;
+  }
+
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; }
+
+  .app { max-width: 430px; margin: 0 auto; min-height: 100vh; position: relative; overflow: hidden; }
+
+  /* SPLASH / HOME */
+  .screen { display: none; flex-direction: column; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* HOME SCREEN */
+  .home-header {
+    padding: 48px 20px 24px;
+    background: linear-gradient(180deg, #0a2a1a 0%, var(--bg) 100%);
+  }
+  .logo-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,255,136,0.12); border: 1px solid rgba(0,255,136,0.25);
+    border-radius: 6px; padding: 5px 10px; margin-bottom: 16px;
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.85)} }
+  .logo-text { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; }
+  .home-title { font-family: 'Barlow Condensed', sans-serif; font-size: 42px; font-weight: 900; line-height: 1; letter-spacing: -1px; color: var(--text); }
+  .home-title span { color: var(--accent); }
+  .home-sub { font-size: 13px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+
+  /* SEARCH BAR */
+  .search-wrap { padding: 0 20px 20px; }
+  .search-box {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 16px;
+  }
+  .search-icon { color: var(--muted); font-size: 16px; }
+  .search-box input { background: none; border: none; outline: none; color: var(--text); font-size: 14px; flex: 1; }
+  .search-box input::placeholder { color: var(--muted); }
+
+  /* STATS ROW */
+  .stats-row { display: flex; gap: 10px; padding: 0 20px 20px; }
+  .stat-card { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat-num { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: var(--accent); line-height: 1; }
+  .stat-label { font-size: 10px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* SECTION HEADER */
+  .section-label { display: flex; align-items: center; justify-content: space-between; padding: 0 20px 12px; }
+  .section-title { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+  .see-all { font-size: 11px; color: var(--accent); cursor: pointer; }
+
+  /* CATEGORY PILLS */
+  .cat-scroll { display: flex; gap: 8px; padding: 0 20px 16px; overflow-x: auto; scrollbar-width: none; }
+  .cat-scroll::-webkit-scrollbar { display: none; }
+  .cat-pill {
+    display: flex; align-items: center; gap: 6px; white-space: nowrap;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 7px 14px; font-size: 12px; cursor: pointer; transition: all 0.2s;
+  }
+  .cat-pill.active { background: var(--tag-bg); border-color: rgba(0,255,136,0.3); color: var(--accent); }
+  .cat-pill:hover { border-color: rgba(0,255,136,0.2); }
+
+  /* INDUSTRY CARDS */
+  .industries-grid { padding: 0 20px; display: flex; flex-direction: column; gap: 12px; }
+  .industry-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px; cursor: pointer;
+    transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .industry-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+  .industry-card.water::before { background: linear-gradient(90deg, #00b4d8, #0077b6); }
+  .industry-card.plastic::before { background: linear-gradient(90deg, #7b2ff7, #e040fb); }
+  .industry-card.soap::before { background: linear-gradient(90deg, #f9c74f, #f3722c); }
+  .industry-card.cement::before { background: linear-gradient(90deg, #adb5bd, #6c757d); }
+  .industry-card.paint::before { background: linear-gradient(90deg, #e63946, #ff6b6b); }
+  .industry-card.feed::before { background: linear-gradient(90deg, #2dc653, #52b788); }
+
+  .industry-card:active { transform: scale(0.98); }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+  .card-icon { font-size: 28px; }
+  .card-badge { display: flex; align-items: center; gap: 4px; background: rgba(0,255,136,0.1); border-radius: 20px; padding: 3px 10px; }
+  .card-badge-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  .card-badge-text { font-size: 10px; color: var(--accent); font-weight: 500; }
+  .card-badge.hard { background: rgba(255,107,53,0.1); }
+  .card-badge.hard .card-badge-dot { background: var(--accent2); }
+  .card-badge.hard .card-badge-text { color: var(--accent2); }
+  .card-name { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; line-height: 1; }
+  .card-desc { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  .card-meta { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .meta-chip { display: flex; align-items: center; gap: 5px; background: var(--surface2); border-radius: 6px; padding: 5px 8px; }
+  .meta-chip-label { font-size: 10px; color: var(--muted); }
+  .meta-chip-val { font-size: 11px; font-weight: 600; color: var(--text); }
+  .card-arrow { position: absolute; right: 18px; bottom: 18px; color: var(--muted); font-size: 18px; }
+
+  /* NAV BAR */
+  .nav-bar {
+    display: flex; padding: 12px 20px 24px; gap: 4px;
+    border-top: 1px solid var(--border); background: var(--bg);
+    position: sticky; bottom: 0;
+  }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 8px 4px; border-radius: 10px; transition: all 0.2s; }
+  .nav-item.active { background: var(--tag-bg); }
+  .nav-icon { font-size: 20px; }
+  .nav-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .nav-item.active .nav-label { color: var(--accent); }
+
+  /* DETAIL SCREEN */
+  .detail-header {
+    position: relative; padding: 0 0 0; overflow: hidden;
+  }
+  .detail-hero {
+    padding: 52px 20px 24px;
+    position: relative;
+  }
+  .detail-hero::before { content: ''; position: absolute; inset: 0; opacity: 0.08; }
+  .detail-hero.water::before { background: radial-gradient(circle at 80% 20%, #00b4d8, transparent 60%); }
+  .detail-hero.plastic::before { background: radial-gradient(circle at 80% 20%, #7b2ff7, transparent 60%); }
+  .detail-hero.soap::before { background: radial-gradient(circle at 80% 20%, #f9c74f, transparent 60%); }
+  .back-btn { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; margin-bottom: 20px; background: none; border: none; padding: 0; }
+  .back-btn:hover { color: var(--text); }
+  .detail-genome { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 2px; margin-bottom: 6px; }
+  .detail-title { font-family: 'Barlow Condensed', sans-serif; font-size: 38px; font-weight: 900; line-height: 1; }
+  .detail-sub { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .detail-stats { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .detail-stat { background: var(--surface2); border-radius: 8px; padding: 10px 14px; text-align: center; }
+  .d-stat-val { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; }
+  .d-stat-key { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+  /* TABS */
+  .tabs { display: flex; padding: 0 20px; gap: 4px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { white-space: nowrap; padding: 10px 14px; font-size: 12px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* CONTENT PANELS */
+  .detail-content { padding: 20px; flex: 1; overflow-y: auto; padding-bottom: 100px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* PILLARS */
+  .pillar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 10px; }
+  .pillar-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .pillar-icon { font-size: 20px; }
+  .pillar-name { font-size: 14px; font-weight: 600; }
+  .pillar-list { list-style: none; }
+  .pillar-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--muted); padding: 5px 0; border-bottom: 1px solid var(--border); }
+  .pillar-list li:last-child { border: none; }
+  .li-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-top: 6px; flex-shrink: 0; }
+
+  /* PROCESS FLOW */
+  .step-card { display: flex; gap: 14px; margin-bottom: 12px; }
+  .step-num-wrap { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #000; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-line { width: 1px; flex: 1; background: var(--border); margin-top: 4px; min-height: 20px; }
+  .step-card:last-child .step-line { display: none; }
+  .step-body { flex: 1; padding-bottom: 12px; }
+  .step-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .step-detail { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .step-warn { display: flex; gap: 6px; background: rgba(255,107,53,0.1); border-radius: 6px; padding: 8px 10px; margin-top: 8px; border-left: 2px solid var(--accent2); }
+  .step-warn-text { font-size: 11px; color: var(--accent2); }
+  .step-tip { display: flex; gap: 6px; background: rgba(0,255,136,0.08); border-radius: 6px; padding: 8px 10px; margin-top: 8px; border-left: 2px solid var(--accent); }
+  .step-tip-text { font-size: 11px; color: var(--accent); }
+
+  /* MACHINES */
+  .machine-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 8px; }
+  .machine-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .machine-name { font-size: 14px; font-weight: 600; }
+  .tier-badge { font-size: 10px; padding: 3px 8px; border-radius: 4px; font-weight: 500; }
+  .tier-starter { background: rgba(0,255,136,0.12); color: var(--accent); }
+  .tier-mid { background: rgba(255,215,0,0.12); color: var(--accent3); }
+  .tier-industrial { background: rgba(255,107,53,0.12); color: var(--accent2); }
+  .machine-desc { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .machine-price { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; color: var(--accent); margin-top: 6px; }
+
+  /* ECONOMICS */
+  .econ-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .econ-label { font-size: 13px; color: var(--muted); }
+  .econ-val { font-size: 13px; font-weight: 600; }
+  .econ-val.green { color: var(--accent); }
+  .econ-val.orange { color: var(--accent2); }
+  .roi-bar-wrap { margin-top: 16px; }
+  .roi-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .roi-bar { background: var(--surface2); border-radius: 4px; height: 8px; overflow: hidden; }
+  .roi-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), #00cc6e); transition: width 1s ease; }
+
+  /* SCROLLABLE CONTENT */
+  #detail-screen { overflow-y: auto; }
+
+  /* CALCULATOR SCREEN */
+  .calc-content { padding: 20px; padding-bottom: 100px; }
+  .calc-title { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+  .calc-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block; }
+  .form-select, .form-input {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; color: var(--text); font-size: 14px;
+    outline: none; appearance: none; font-family: 'Inter', sans-serif;
+  }
+  .form-select:focus, .form-input:focus { border-color: rgba(0,255,136,0.3); }
+  .calc-btn { width: 100%; padding: 14px; background: var(--accent); color: #000; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.5px; }
+  .calc-btn:hover { background: #00e07a; }
+  .result-card { background: var(--surface); border: 1px solid rgba(0,255,136,0.2); border-radius: 14px; padding: 20px; margin-top: 16px; }
+  .result-title { font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .result-item { background: var(--surface2); border-radius: 8px; padding: 12px; }
+  .result-item-val { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; line-height: 1; }
+  .result-item-key { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; }
+
+  /* EXPLORE SCREEN */
+  .explore-content { padding: 20px; padding-bottom: 100px; }
+  .explore-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .explore-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+  .explore-card:active { transform: scale(0.97); }
+  .explore-icon { font-size: 30px; margin-bottom: 10px; }
+  .explore-name { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; line-height: 1.1; }
+  .explore-count { font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .explore-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; }
+  .explore-card.ec1::after { background: #00b4d8; }
+  .explore-card.ec2::after { background: #7b2ff7; }
+  .explore-card.ec3::after { background: #f9c74f; }
+  .explore-card.ec4::after { background: #2dc653; }
+  .explore-card.ec5::after { background: #ff6b35; }
+  .explore-card.ec6::after { background: #e63946; }
+  .explore-card.ec7::after { background: #adb5bd; }
+  .explore-card.ec8::after { background: #52b788; }
+</style>
+
+<div class="app">
+
+  <!-- HOME SCREEN -->
+  <div class="screen active" id="home-screen">
+    <div style="flex:1; overflow-y:auto; padding-bottom: 80px;">
+      <div class="home-header">
+        <div class="logo-badge">
+          <div class="logo-dot"></div>
+          <span class="logo-text">Industrial OS Africa</span>
+        </div>
+        <div class="home-title">BUILD.<br><span>PRODUCE.</span><br>DOMINATE.</div>
+        <div class="home-sub">Your step-by-step blueprint for African manufacturing excellence.</div>
+      </div>
+
+      <div class="search-wrap">
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input type="text" placeholder="Search industries, machines, processes..." id="search-input" />
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Industries</div></div>
+        <div class="stat-card"><div class="stat-num">50+</div><div class="stat-label">Machines</div></div>
+        <div class="stat-card"><div class="stat-num">12</div><div class="stat-label">SOPs</div></div>
+      </div>
+
+      <div class="section-label">
+        <span class="section-title">// Filter by type</span>
+      </div>
+      <div class="cat-scroll">
+        <div class="cat-pill active">All Industries</div>
+        <div class="cat-pill">🚰 Water & Beverage</div>
+        <div class="cat-pill">♻️ Plastics</div>
+        <div class="cat-pill">🧴 Chemical</div>
+        <div class="cat-pill">🏗 Construction</div>
+        <div class="cat-pill">🌱 Agriculture</div>
+      </div>
+
+      <div class="section-label">
+        <span class="section-title">// Featured blueprints</span>
+        <span class="see-all" onclick="switchScreen('explore-screen')">Explore all →</span>
+      </div>
+
+      <div class="industries-grid">
+        <div class="industry-card water" onclick="openDetail('water')">
+          <div class="card-top">
+            <div class="card-icon">🏭</div>
+            <div class="card-badge"><div class="card-badge-dot"></div><span class="card-badge-text">Beginner</span></div>
+          </div>
+          <div class="card-name">Water Factory</div>
+          <div class="card-desc">Sachet & bottled water production from borehole to packaging</div>
+          <div class="card-meta">
+            <div class="meta-chip"><span class="meta-chip-label">Capital</span><span class="meta-chip-val">₦5M–₦50M</span></div>
+            <div class="meta-chip"><span class="meta-chip-label">ROI</span><span class="meta-chip-val">6–18 mo</span></div>
+          </div>
+          <div class="card-arrow">›</div>
+        </div>
+
+        <div class="industry-card plastic" onclick="openDetail('plastic')">
+          <div class="card-top">
+            <div class="card-icon">⚙️</div>
+            <div class="card-badge hard"><div class="card-badge-dot"></div><span class="card-badge-text">Advanced</span></div>
+          </div>
+          <div class="card-name">Plastic Factory</div>
+          <div class="card-desc">Injection, blow molding & extrusion for household goods</div>
+          <div class="card-meta">
+            <div class="meta-chip"><span class="meta-chip-label">Capital</span><span class="meta-chip-val">₦10M–₦200M</span></div>
+            <div class="meta-chip"><span class="meta-chip-label">Power</span><span class="meta-chip-val">3-Phase</span></div>
+          </div>
+          <div class="card-arrow">›</div>
+        </div>
+
+        <div class="industry-card soap" onclick="openDetail('soap')">
+          <div class="card-top">
+            <div class="card-icon">🧴</div>
+            <div class="card-badge"><div class="card-badge-dot"></div><span class="card-badge-text">Beginner</span></div>
+          </div>
+          <div class="card-name">Soap & Detergent</div>
+          <div class="card-desc">Bar soap & liquid detergent production via saponification</div>
+          <div class="card-meta">
+            <div class="meta-chip"><span class="meta-chip-label">Capital</span><span class="meta-chip-val">₦500K–₦10M</span></div>
+            <div class="meta-chip"><span class="meta-chip-label">ROI</span><span class="meta-chip-val">Fast</span></div>
+          </div>
+          <div class="card-arrow">›</div>
+        </div>
+      </div>
+
+      <div style="height:20px;"></div>
+    </div>
+
+    <nav class="nav-bar">
+      <div class="nav-item active" onclick="switchNav('home-screen', this)"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></div>
+      <div class="nav-item" onclick="switchNav('explore-screen', this)"><span class="nav-icon">🗂</span><span class="nav-label">Explore</span></div>
+      <div class="nav-item" onclick="switchNav('calc-screen', this)"><span class="nav-icon">💰</span><span class="nav-label">ROI Calc</span></div>
+      <div class="nav-item" onclick="switchNav('home-screen', this)"><span class="nav-icon">⭐</span><span class="nav-label">Saved</span></div>
+    </nav>
+  </div>
+
+  <!-- DETAIL SCREEN -->
+  <div class="screen" id="detail-screen" style="overflow-y:auto;">
+    <div class="detail-hero" id="detail-hero">
+      <button class="back-btn" onclick="closeDetail()">‹ Back</button>
+      <div class="detail-genome" id="detail-genome">WF-001</div>
+      <div class="detail-title" id="detail-title">Water Factory</div>
+      <div class="detail-sub" id="detail-sub">Sachet & Bottled Water Production</div>
+      <div class="detail-stats" id="detail-stats"></div>
+    </div>
+
+    <div class="tabs" id="detail-tabs">
+      <div class="tab active" onclick="switchTab(this, 'panel-overview')">Overview</div>
+      <div class="tab" onclick="switchTab(this, 'panel-process')">Process</div>
+      <div class="tab" onclick="switchTab(this, 'panel-machines')">Machines</div>
+      <div class="tab" onclick="switchTab(this, 'panel-economics')">Economics</div>
+    </div>
+
+    <div class="detail-content">
+      <!-- OVERVIEW PANEL -->
+      <div class="panel active" id="panel-overview"></div>
+      <!-- PROCESS PANEL -->
+      <div class="panel" id="panel-process"></div>
+      <!-- MACHINES PANEL -->
+      <div class="panel" id="panel-machines"></div>
+      <!-- ECONOMICS PANEL -->
+      <div class="panel" id="panel-economics"></div>
+    </div>
+  </div>
+
+  <!-- EXPLORE SCREEN -->
+  <div class="screen" id="explore-screen">
+    <div style="flex:1; overflow-y:auto; padding-bottom:80px;">
+      <div style="padding:48px 20px 20px;">
+        <div class="calc-title">All Industries</div>
+        <div class="calc-sub">50+ industrial blueprints for Africa</div>
+      </div>
+      <div class="explore-content" style="padding-top:0;">
+        <div class="explore-grid">
+          <div class="explore-card ec1" onclick="openDetail('water')"><div class="explore-icon">🚰</div><div class="explore-name">Water Factory</div><div class="explore-count">3 Blueprints</div></div>
+          <div class="explore-card ec2" onclick="openDetail('plastic')"><div class="explore-icon">♻️</div><div class="explore-name">Plastic Factory</div><div class="explore-count">3 Paths</div></div>
+          <div class="explore-card ec3" onclick="openDetail('soap')"><div class="explore-icon">🧴</div><div class="explore-name">Soap & Detergent</div><div class="explore-count">2 Blueprints</div></div>
+          <div class="explore-card ec4"><div class="explore-icon">🌾</div><div class="explore-name">Animal Feed Mill</div><div class="explore-count">Coming Soon</div></div>
+          <div class="explore-card ec5"><div class="explore-icon">🏗</div><div class="explore-name">Cement Block</div><div class="explore-count">Coming Soon</div></div>
+          <div class="explore-card ec6"><div class="explore-icon">🎨</div><div class="explore-name">Paint Production</div><div class="explore-count">Coming Soon</div></div>
+          <div class="explore-card ec7"><div class="explore-icon">🥖</div><div class="explore-name">Bakery Factory</div><div class="explore-count">Coming Soon</div></div>
+          <div class="explore-card ec8"><div class="explore-icon">🌴</div><div class="explore-name">Palm Oil Processing</div><div class="explore-count">Coming Soon</div></div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav-bar">
+      <div class="nav-item" onclick="switchNav('home-screen', this)"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></div>
+      <div class="nav-item active" onclick="switchNav('explore-screen', this)"><span class="nav-icon">🗂</span><span class="nav-label">Explore</span></div>
+      <div class="nav-item" onclick="switchNav('calc-screen', this)"><span class="nav-icon">💰</span><span class="nav-label">ROI Calc</span></div>
+      <div class="nav-item" onclick="switchNav('home-screen', this)"><span class="nav-icon">⭐</span><span class="nav-label">Saved</span></div>
+    </nav>
+  </div>
+
+  <!-- ROI CALCULATOR SCREEN -->
+  <div class="screen" id="calc-screen">
+    <div style="flex:1; overflow-y:auto; padding-bottom:80px;">
+      <div class="calc-content">
+        <div style="padding-top:28px;"></div>
+        <div class="calc-title">ROI Calculator</div>
+        <div class="calc-sub">Find out if your factory is viable</div>
+
+        <div class="form-group">
+          <label class="form-label">Industry</label>
+          <select class="form-select" id="calc-industry">
+            <option value="water">Water Factory (Sachet + Bottled)</option>
+            <option value="plastic">Plastic Factory</option>
+            <option value="soap">Soap & Detergent Factory</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Startup Capital (₦)</label>
+          <input type="number" class="form-input" id="calc-capital" placeholder="e.g. 5000000" value="5000000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <select class="form-select" id="calc-location">
+            <option>Lagos</option>
+            <option>Abuja</option>
+            <option>Kano</option>
+            <option>Port Harcourt</option>
+            <option>Ibadan</option>
+            <option>Other (Nigeria)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Power Source</label>
+          <select class="form-select" id="calc-power">
+            <option value="grid">NEPA/Grid (₦80/kWh)</option>
+            <option value="diesel">Diesel Generator (₦350/kWh)</option>
+            <option value="solar">Solar + Battery</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Monthly Labor Budget (₦)</label>
+          <input type="number" class="form-input" id="calc-labor" placeholder="e.g. 500000" value="500000" />
+        </div>
+        <button class="calc-btn" onclick="calcROI()">Calculate ROI ↗</button>
+
+        <div id="calc-result" style="display:none;">
+          <div class="result-card">
+            <div class="result-title">// Viability Report</div>
+            <div class="result-grid" id="result-grid"></div>
+            <div style="margin-top:14px; padding:12px; background:var(--surface2); border-radius:8px; font-size:12px; color:var(--muted); line-height:1.5;" id="result-advice"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav-bar">
+      <div class="nav-item" onclick="switchNav('home-screen', this)"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></div>
+      <div class="nav-item" onclick="switchNav('explore-screen', this)"><span class="nav-icon">🗂</span><span class="nav-label">Explore</span></div>
+      <div class="nav-item active" onclick="switchNav('calc-screen', this)"><span class="nav-icon">💰</span><span class="nav-label">ROI Calc</span></div>
+      <div class="nav-item" onclick="switchNav('home-screen', this)"><span class="nav-icon">⭐</span><span class="nav-label">Saved</span></div>
+    </nav>
+  </div>
+
+</div>
+
+<script>
+const INDUSTRIES = {
+  water: {
+    genome: 'WF-001',
+    title: 'Water Factory',
+    sub: 'Sachet & Bottled Water Production',
+    heroClass: 'water',
+    stats: [
+      {val:'₦5M–₦50M', key:'Startup Capital'},
+      {val:'6–18 mo', key:'ROI Period'},
+      {val:'High', key:'Demand'},
+    ],
+    overview: [
+      { icon:'🧱', name:'Raw Materials', items:['Raw borehole/municipal water','PET preforms (for bottles)','Nylon rolls (for sachets)','Bottle caps & labels','Chlorine & antiscalants'] },
+      { icon:'⚠️', name:'Failure Points', items:['Poor borehole → low yield or dry source','RO membrane damage (replace every 2–3 yrs)','Contamination during packaging stage','Inadequate power backup causing spoilage'] },
+      { icon:'📋', name:'Regulatory (Nigeria)', items:['NAFDAC factory registration','Product labeling approval','Annual factory inspection','NESREA environmental permit'] },
+      { icon:'✅', name:'Quality Control', items:['Daily: pH test (6.5–8.5 range)','Daily: TDS check (dissolved solids)','Weekly: Microbial / bacteria test','Annual: Full lab certification'] },
+    ],
+    process: [
+      {num:1, title:'STAGE 1 — Water Extraction', detail:'Drill borehole (≥50m depth). Install submersible pump. Pump raw water into holding tank.', warn:'Conduct full lab test first: pH, turbidity, bacteria. A bad source ruins everything downstream.'},
+      {num:2, title:'STAGE 2 — Filtration', detail:'Pass through sand filter (removes particles) → activated carbon filter (removes odor/chlorine) → micron filters (5µm then 1µm sequence).', tip:'Run each filter in sequence. Never skip micron filtration — it protects your RO membranes.'},
+      {num:3, title:'STAGE 3 — Purification (RO)', detail:'Feed filtered water into Reverse Osmosis system. This removes dissolved solids (TDS). Store treated water in sealed tank. Monitor TDS output daily.'},
+      {num:4, title:'STAGE 4 — Sterilization', detail:'UV sterilizer kills remaining microorganisms. Ozonation adds shelf-life stability. Water is now production-ready.'},
+      {num:5, title:'STAGE 5A — Sachet Filling', detail:'Load nylon roll onto sachet machine. Set volume (e.g. 500ml). Machine fills, seals, and cuts automatically. Pack into polythene bags.', tip:'Run sachet output through a seal integrity test every 2 hours.'},
+      {num:6, title:'STAGE 5B — Bottled Water', detail:'Heat PET preforms → blow into bottle shape via PET blowing machine. Rinse bottles. Fill with treated water. Cap, then label with NAFDAC number.'},
+    ],
+    machines: [
+      {name:'Borehole Drilling System', tier:'starter', price:'₦800K – ₦2M', desc:'Submersible pump + casing for 50–100m depth. Local drillers available nationwide.'},
+      {name:'Multi-Media Filter Tank', tier:'starter', price:'₦150K – ₦400K', desc:'Sand + gravel + carbon filtration. First line of treatment.'},
+      {name:'Reverse Osmosis (RO) Unit', tier:'mid', price:'₦600K – ₦3M', desc:'Core purification unit. Capacity: 500–5,000 litres/hr depending on model.'},
+      {name:'UV Sterilizer', tier:'starter', price:'₦80K – ₦250K', desc:'Final kill step for bacteria. Easy maintenance — replace lamp yearly.'},
+      {name:'Ozone Generator', tier:'mid', price:'₦200K – ₦800K', desc:'Extends product shelf life. Required for bottled water.'},
+      {name:'Automatic Sachet Machine', tier:'starter', price:'₦1.2M – ₦4M', desc:'Fills, seals and cuts 500ml/1L sachets. Output: 1,000–3,000 sachets/hr.'},
+      {name:'PET Blowing Machine', tier:'mid', price:'₦2.5M – ₦15M', desc:'Turns PET preforms into bottles (50cl–1.5L). Requires air compressor.'},
+      {name:'Air Compressor', tier:'starter', price:'₦300K – ₦900K', desc:'Powers the blowing machine. 15–20 bar required.'},
+    ],
+    economics: {
+      rows: [
+        {label:'Minimum Capital', val:'₦5,000,000', cls:''},
+        {label:'Full Scale Capital', val:'₦50,000,000', cls:'orange'},
+        {label:'Est. Monthly Revenue (small)', val:'₦1.2M – ₦3M', cls:'green'},
+        {label:'Gross Margin', val:'45–65%', cls:'green'},
+        {label:'Break-even Point', val:'6–18 months', cls:''},
+        {label:'Power Requirement', val:'5–30 KVA', cls:''},
+        {label:'Staff Needed (starter)', val:'3–5 persons', cls:''},
+        {label:'NAFDAC Reg. Fee', val:'₦200K – ₦500K', cls:'orange'},
+      ],
+      roiPct: 72,
+      note:'Water factory has one of the highest success rates for first-time manufacturers in Nigeria. High demand, repeat purchase cycle, and relatively simple technology make it ideal as an entry point.'
+    }
+  },
+  plastic: {
+    genome: 'PF-002',
+    title: 'Plastic Factory',
+    sub: 'Injection, Blow Molding & Extrusion',
+    heroClass: 'plastic',
+    stats: [
+      {val:'₦10M+', key:'Startup Capital'},
+      {val:'3-Phase', key:'Power Required'},
+      {val:'High Scale', key:'Margin Potential'},
+    ],
+    overview: [
+      { icon:'🧱', name:'Raw Materials (Feedstock)', items:['Polypropylene (PP) — for rigid items','Polyethylene (PE) — for flexible items','High-Density PE (HDPE) — jerrycans, drums','Color masterbatch (pigments)','Additives: UV stabilizers, flame retardants'] },
+      { icon:'⚠️', name:'Failure Points', items:['Poor temperature control → weak/warped products','Mold defects → dimensional inaccuracy','Power fluctuations damaging barrel heaters','Moisture in pellets → bubbles in products','Wrong additive ratios causing brittleness'] },
+      { icon:'📋', name:'Regulatory (Nigeria)', items:['Standards Organisation of Nigeria (SON) cert','NESREA environmental compliance (waste)','Factory inspection & fire safety cert','Local govt. zoning permit (industrial zone)'] },
+      { icon:'✅', name:'Quality Control', items:['Thickness uniformity testing','Drop test / impact strength','Visual defect check (warping, bubbles)','Weight consistency per batch','Weekly tensile strength testing'] },
+    ],
+    process: [
+      {num:1, title:'PATH A — Injection Molding (Buckets, Chairs, Crates)', detail:'Load PP/PE pellets into hopper. Mix with color masterbatch additive.'},
+      {num:2, title:'Heating Phase', detail:'Barrel heats pellets to 180–250°C. Plastic melts into viscous liquid state. Temperature varies by resin type.', warn:'Temperature must be precise. Too high: material degrades. Too low: incomplete fill.'},
+      {num:3, title:'Injection & Cooling', detail:'Molten plastic injected into mold under high pressure (500–2000 bar). Mold cooled via industrial chiller water circuit. Cycle time: 15–90 seconds.'},
+      {num:4, title:'Ejection & QC', detail:'Mold opens. Ejector pins push product out. Inspect for warping, sink marks, flash. Trim any excess (flash) with cutter.'},
+      {num:5, title:'PATH B — Blow Molding (Bottles, Jerrycans)', detail:'Heat plastic tube (parison) to molten state. Insert into split mold. Blow compressed air → parison expands to mold shape. Cool, eject, trim neck.', tip:'Jerrycan blow molding requires HDPE. Do not substitute PP — it will crack under UV.'},
+      {num:6, title:'PATH C — Extrusion (Pipes, Nylon Bags)', detail:'Melt plastic in extruder barrel. Force through shaped die (ring for pipe, flat for film). Cool in water tank or air. Cut to length or roll up film.'},
+    ],
+    machines: [
+      {name:'Injection Molding Machine', tier:'industrial', price:'₦8M – ₦80M', desc:'Clamp force: 50–500 tonnes. Bigger clamp = larger products. Chinese brands are cost-effective.'},
+      {name:'Blow Molding Machine', tier:'mid', price:'₦5M – ₦40M', desc:'For hollow products. Single/double station. Output: 500–5,000 units/hr.'},
+      {name:'Plastic Extruder', tier:'mid', price:'₦4M – ₦25M', desc:'For pipes, sheets, nylon film. Single or twin-screw design.'},
+      {name:'Industrial Chiller', tier:'mid', price:'₦1.5M – ₦8M', desc:'Keeps molds at precise temp. Critical — never skip this.'},
+      {name:'Plastic Crusher/Granulator', tier:'starter', price:'₦600K – ₦2M', desc:'Grinds waste/scrap back into pellets for reuse. Reduces material cost.'},
+      {name:'Product Molds (Tooling)', tier:'industrial', price:'₦500K – ₦5M each', desc:'Custom steel molds per product. Local fabrication possible but slower.'},
+      {name:'Color Mixer / Blender', tier:'starter', price:'₦150K – ₦500K', desc:'Mixes masterbatch uniformly with base resin before hopper loading.'},
+    ],
+    economics: {
+      rows: [
+        {label:'Minimum Capital (Starter)', val:'₦10,000,000', cls:''},
+        {label:'Industrial Scale Capital', val:'₦200,000,000+', cls:'orange'},
+        {label:'Gross Margin per product', val:'30–55%', cls:'green'},
+        {label:'Power Consumption', val:'Very High (3-Phase)', cls:'orange'},
+        {label:'Break-even Point', val:'12–36 months', cls:''},
+        {label:'Staff Needed (starter)', val:'5–10 persons', cls:''},
+        {label:'Min. Factory Space', val:'500 sqm', cls:''},
+        {label:'Generator Backup', val:'100 KVA minimum', cls:'orange'},
+      ],
+      roiPct: 55,
+      note:'Plastic manufacturing has high upside but requires significant capital and consistent 3-phase power. Start with one product category (e.g. buckets only) before scaling to multiple lines.'
+    }
+  },
+  soap: {
+    genome: 'SD-003',
+    title: 'Soap & Detergent',
+    sub: 'Bar Soap & Liquid Detergent Production',
+    heroClass: 'soap',
+    stats: [
+      {val:'₦500K', key:'Min. Capital'},
+      {val:'< 6 mo', key:'Break-even'},
+      {val:'Very High', key:'Daily Demand'},
+    ],
+    overview: [
+      { icon:'🧱', name:'Raw Materials', items:['Caustic Soda (NaOH for bar, KOH for liquid)','Palm Kernel Oil / Vegetable Oil','Sodium Silicate (for lather & texture)','Soda Ash (sodium carbonate)','Sulphonic Acid (liquid detergent base)','Fragrance (local or imported)','Color dyes'] },
+      { icon:'⚠️', name:'Failure Points', items:['Wrong chemical ratios → soap won\'t set or is too soft','Poor mixing → oil-water separation','Overheating destroys the entire batch','Caustic soda contact with skin — causes chemical burns','Humidity during curing makes bars go soft'] },
+      { icon:'📋', name:'Regulatory (Nigeria)', items:['NAFDAC registration for consumer products','SON certification for quality standard','NESREA waste water compliance','Product label with NAFDAC number required'] },
+      { icon:'✅', name:'Safety Protocol', items:['Full PPE: gloves, goggles, apron mandatory','Emergency wash station always accessible','Caustic soda added to water (NEVER water to caustic)','Ventilated workspace — fumes are hazardous','Fire extinguisher on-site at all times'] },
+    ],
+    process: [
+      {num:1, title:'PATH A — Bar Soap: Saponification', detail:'Weigh palm kernel oil (or vegetable oil) in mixing tank. In separate container, dissolve caustic soda in water (ALWAYS add lye to water, never reverse). Allow lye solution to cool to 50°C.', warn:'Caustic soda mixed with water generates intense heat. Use stainless steel or plastic containers — NEVER aluminium.'},
+      {num:2, title:'Blending & Reaction', detail:'Slowly add lye solution to oil while stirring continuously. Heat mixture to 60–80°C. Stir for 30–60 min until "trace" stage (pudding-like consistency). This is saponification — the chemical transformation into soap.', tip:'Trace = soap is ready to pour. Test by drizzling a spoonful on the surface — if it leaves a trail, you\'re at trace.'},
+      {num:3, title:'Additives & Molding', detail:'Add fragrance at trace (fragrance evaporates if added too early). Add color dye. Add sodium silicate for firmness. Pour into lined wooden or plastic molds immediately.'},
+      {num:4, title:'Curing Phase', detail:'Cover molds with cardboard/towel. Allow to solidify for 24–48 hours. Remove from mold, cut into bars. Cure on open racks for 1–2 weeks. Longer cure = harder, longer-lasting bar.', warn:'Skipping the cure period is the #1 beginner mistake. Bars sold too early go mushy and returns destroy your reputation.'},
+      {num:5, title:'PATH B — Liquid Detergent: Base Mix', detail:'Fill mixing tank with water. Slowly add sulphonic acid while stirring. Mixture will heat up — this is normal.'},
+      {num:6, title:'Neutralization & Thickening', detail:'Slowly add caustic soda to neutralize the acid. Stir until pH reaches 7–8 (neutral). Add sodium sulphate to thicken. Adjust viscosity with more water if too thick. Add fragrance and color last.', tip:'Use a pH meter — not litmus paper. Accuracy matters for skin safety and shelf life.'},
+    ],
+    machines: [
+      {name:'Stainless Steel Mixing Tank', tier:'starter', price:'₦80K – ₦400K', desc:'50–500 litre capacity with lid. Must be stainless — caustic soda corrodes aluminium.'},
+      {name:'Industrial Stirrer / Agitator', tier:'starter', price:'₦60K – ₦250K', desc:'Electric paddle mixer. Essential for consistent saponification.'},
+      {name:'Heating Tank (Double Boiler)', tier:'starter', price:'₦100K – ₦350K', desc:'Indirect heat prevents scorching. Maintain precise temp for saponification.'},
+      {name:'Soap Molding Machine', tier:'mid', price:'₦500K – ₦3M', desc:'Pours and shapes bars consistently. Can do toilet soap, laundry bars.'},
+      {name:'Soap Cutting Machine', tier:'starter', price:'₦150K – ₦600K', desc:'Multi-wire cutter for uniform bar sizes. Manual or semi-auto options.'},
+      {name:'Curing Racks', tier:'starter', price:'₦30K – ₦150K', desc:'Wooden or metal racks with mesh shelves for air circulation during cure.'},
+      {name:'Liquid Filling Machine', tier:'starter', price:'₦200K – ₦1.2M', desc:'For bottling liquid detergent. Semi-auto: 500–2000 bottles/hr.'},
+    ],
+    economics: {
+      rows: [
+        {label:'Minimum Capital (Bar Soap)', val:'₦500,000', cls:'green'},
+        {label:'Mid-Scale Capital', val:'₦5,000,000 – ₦10M', cls:''},
+        {label:'Gross Margin (bar soap)', val:'60–80%', cls:'green'},
+        {label:'Gross Margin (liquid)', val:'50–70%', cls:'green'},
+        {label:'Break-even Point', val:'3–6 months', cls:'green'},
+        {label:'Power Requirement', val:'Low (single phase)', cls:'green'},
+        {label:'Staff Needed (starter)', val:'2–4 persons', cls:''},
+        {label:'Daily Production (starter)', val:'500–2,000 bars/day', cls:''},
+      ],
+      roiPct: 88,
+      note:'Soap & detergent has the lowest barrier to entry and fastest return in manufacturing. The raw materials are affordable and widely available locally. Ideal as first industry for new entrepreneurs with limited capital.'
+    }
+  }
+};
+
+function switchScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function switchNav(screenId, el) {
+  switchScreen(screenId);
+  const navBars = document.querySelectorAll('.nav-bar');
+  navBars.forEach(nb => nb.querySelectorAll('.nav-item').forEach(ni => ni.classList.remove('active')));
+  el.classList.add('active');
+}
+
+function switchTab(el, panelId) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+}
+
+function openDetail(id) {
+  const d = INDUSTRIES[id];
+  document.getElementById('detail-genome').textContent = d.genome;
+  document.getElementById('detail-title').textContent = d.title;
+  document.getElementById('detail-sub').textContent = d.sub;
+  const hero = document.getElementById('detail-hero');
+  hero.className = 'detail-hero ' + d.heroClass;
+
+  const statsEl = document.getElementById('detail-stats');
+  statsEl.innerHTML = d.stats.map(s => `<div class="detail-stat"><div class="d-stat-val" style="color:var(--accent)">${s.val}</div><div class="d-stat-key">${s.key}</div></div>`).join('');
+
+  // Reset tabs
+  document.querySelectorAll('.tab').forEach((t,i) => { t.classList.toggle('active', i===0); });
+  document.querySelectorAll('.panel').forEach((p,i) => { p.classList.toggle('active', i===0); });
+
+  // Build overview
+  document.getElementById('panel-overview').innerHTML = d.overview.map(o => `
+    <div class="pillar">
+      <div class="pillar-head"><span class="pillar-icon">${o.icon}</span><span class="pillar-name">${o.name}</span></div>
+      <ul class="pillar-list">${o.items.map(i => `<li><span class="li-dot"></span>${i}</li>`).join('')}</ul>
+    </div>`).join('');
+
+  // Build process
+  document.getElementById('panel-process').innerHTML = d.process.map(s => `
+    <div class="step-card">
+      <div class="step-num-wrap"><div class="step-num">${s.num}</div><div class="step-line"></div></div>
+      <div class="step-body">
+        <div class="step-title">${s.title}</div>
+        <div class="step-detail">${s.detail}</div>
+        ${s.warn ? `<div class="step-warn"><span>⚠</span><span class="step-warn-text">${s.warn}</span></div>` : ''}
+        ${s.tip ? `<div class="step-tip"><span>💡</span><span class="step-tip-text">${s.tip}</span></div>` : ''}
+      </div>
+    </div>`).join('');
+
+  // Build machines
+  document.getElementById('panel-machines').innerHTML = d.machines.map(m => `
+    <div class="machine-card">
+      <div class="machine-top">
+        <div class="machine-name">${m.name}</div>
+        <div class="tier-badge tier-${m.tier}">${m.tier.charAt(0).toUpperCase()+m.tier.slice(1)}</div>
+      </div>
+      <div class="machine-desc">${m.desc}</div>
+      <div class="machine-price">${m.price}</div>
+    </div>`).join('');
+
+  // Build economics
+  const ec = d.economics;
+  document.getElementById('panel-economics').innerHTML = `
+    <div class="pillar">
+      ${ec.rows.map(r => `<div class="econ-row"><span class="econ-label">${r.label}</span><span class="econ-val ${r.cls}">${r.val}</span></div>`).join('')}
+    </div>
+    <div style="margin-top:14px;">
+      <div class="roi-bar-wrap">
+        <div class="roi-label">Viability Score</div>
+        <div class="roi-bar"><div class="roi-fill" style="width:${ec.roiPct}%"></div></div>
+        <div style="text-align:right;font-size:12px;color:var(--accent);margin-top:4px;font-weight:600;">${ec.roiPct}%</div>
+      </div>
+    </div>
+    <div style="margin-top:14px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;font-size:13px;color:var(--muted);line-height:1.6;border-left:3px solid var(--accent);">${ec.note}</div>`;
+
+  switchScreen('detail-screen');
+  document.getElementById('detail-screen').scrollTop = 0;
+}
+
+function closeDetail() {
+  switchScreen('home-screen');
+}
+
+function calcROI() {
+  const ind = document.getElementById('calc-industry').value;
+  const capital = parseFloat(document.getElementById('calc-capital').value) || 5000000;
+  const power = document.getElementById('calc-power').value;
+
+  const data = {
+    water: { margin: 0.55, monthlyRevMult: 0.25, breakEven: 12, riskScore: 'Low' },
+    plastic: { margin: 0.42, monthlyRevMult: 0.18, breakEven: 24, riskScore: 'Medium' },
+    soap: { margin: 0.70, monthlyRevMult: 0.30, breakEven: 6, riskScore: 'Very Low' },
+  };
+
+  const powerPenalty = power === 'diesel' ? 0.15 : power === 'solar' ? 0.05 : 0;
+  const d = data[ind];
+  const adjMargin = d.margin - powerPenalty;
+  const monthlyRev = capital * d.monthlyRevMult;
+  const monthlyProfit = monthlyRev * adjMargin;
+  const laborCost = parseFloat(document.getElementById('calc-labor').value) || 500000;
+  const netProfit = monthlyProfit - laborCost;
+  const breakEvenMonths = netProfit > 0 ? Math.ceil(capital / netProfit) : 99;
+
+  const fmt = n => '₦' + Math.round(n).toLocaleString();
+
+  document.getElementById('result-grid').innerHTML = `
+    <div class="result-item"><div class="result-item-val" style="color:var(--accent)">${fmt(monthlyRev)}</div><div class="result-item-key">Est. Monthly Revenue</div></div>
+    <div class="result-item"><div class="result-item-val" style="color:${netProfit>0?'var(--accent)':'var(--accent2)'}">${fmt(Math.max(netProfit,0))}</div><div class="result-item-key">Est. Net Profit/mo</div></div>
+    <div class="result-item"><div class="result-item-val">${breakEvenMonths > 60 ? '60+ mo' : breakEvenMonths + ' mo'}</div><div class="result-item-key">Break-even Time</div></div>
+    <div class="result-item"><div class="result-item-val">${Math.round(adjMargin*100)}%</div><div class="result-item-key">Gross Margin</div></div>`;
+
+  document.getElementById('result-advice').innerHTML = `<strong style="color:var(--text)">Risk: ${d.riskScore}</strong> — ${power === 'diesel' ? '⚠️ Diesel power reduces your margin by ~15%. Consider solar hybrid to protect profitability.' : '✅ Your power choice is efficient.'} ${netProfit < 0 ? '⚠️ At this labor budget, your factory may operate at a loss early on. Consider starting smaller.' : '✅ Your estimated net profit looks viable. Reinvest early months into reserves.'}`;
+
+  document.getElementById('calc-result').style.display = 'block';
+}
+</script>
